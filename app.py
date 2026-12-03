@@ -295,8 +295,8 @@ def build_outfit_canvas(bg_path: str, uid: str, data: dict) -> Image.Image:
 def home():
     return jsonify({
         "status": "alive",
-        "service": "Shappno Outfit Image API",
-        "endpoint": "/shappno-outfit?uid=<PLAYER_UID>",
+        "service": "shofi-codex Outfit Image API",
+        "endpoint": "/shofi-codex-outfit?uid=<PLAYER_UID>",
     })
 
 
