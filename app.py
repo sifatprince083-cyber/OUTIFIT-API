@@ -139,25 +139,21 @@ def make_hex_tile(img: Image.Image, size: int) -> Image.Image:
 
     tile = Image.new("RGBA", (size, size), (0, 0, 0, 0))
 
-    # Soft drop shadow
     shadow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).polygon(pts, fill=(0, 0, 0, 150))
     tile.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(8)), (0, 4))
 
-    # Dark glass panel inside hexagon
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).polygon(pts, fill=255)
     panel = Image.new("RGBA", (size, size), (15, 9, 38, 235))
     panel.putalpha(mask)
     tile.alpha_composite(panel)
 
-    # Centered item icon
     tile.alpha_composite(
         icon,
         ((size - icon.width) // 2, (size - icon.height) // 2),
     )
 
-    # Neon border glow
     glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     ImageDraw.Draw(glow).line(
         pts + [pts[0]],
@@ -231,7 +227,6 @@ def build_outfit_canvas(bg_path: str, uid: str, data: dict) -> Image.Image:
     )
     item_ids = (item_ids + [None] * 10)[:10]
 
-    # Swap top-left (head/face) and 5th left slot (shoes)
     if item_ids[0] and item_ids[4]:
         item_ids[0], item_ids[4] = item_ids[4], item_ids[0]
 
@@ -260,7 +255,7 @@ def build_outfit_canvas(bg_path: str, uid: str, data: dict) -> Image.Image:
         font_size -= 2
         name_font = load_font(font_size, bold=True)
 
-    name_y = min(height - 96, 1035)
+    name_y = min(height - 116, 1020)
     used_h = draw_centered_text(
         draw,
         nickname,
@@ -278,12 +273,23 @@ def build_outfit_canvas(bg_path: str, uid: str, data: dict) -> Image.Image:
     meta_text = "  •  ".join(meta_parts)
 
     meta_font = load_font(18, bold=False)
-    draw_centered_text(
+    meta_h = draw_centered_text(
         draw,
         meta_text,
-        name_y + used_h + 10,
+        name_y + used_h + 8,
         meta_font,
         (215, 200, 255, 225),
+        width,
+        stroke_width=1,
+    )
+
+    brand_font = load_font(15, bold=True)
+    draw_centered_text(
+        draw,
+        "SHOFICODEX",
+        name_y + used_h + meta_h + 16,
+        brand_font,
+        (195, 130, 255, 210),
         width,
         stroke_width=1,
     )
@@ -296,10 +302,14 @@ def home():
     return jsonify({
         "status": "alive",
         "service": "shofi-codex Outfit Image API",
-        "endpoint": "/shofi-codex-outfit?uid=<PLAYER_UID>",
+        "endpoints": [
+            "/shofi-codex-outfit?uid=<PLAYER_UID>",
+            "/shappno-outfit?uid=<PLAYER_UID>",
+        ],
     })
 
 
+@app.get("/shofi-codex-outfit")
 @app.get("/shappno-outfit")
 def outfit_image():
     uid = (request.args.get("uid") or "").strip()
@@ -334,4 +344,4 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5089)),
         debug=False,
-    )
+           )
